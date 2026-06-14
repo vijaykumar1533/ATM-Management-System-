@@ -1,9 +1,7 @@
-# ATM Management System
-
+ATM Management System
 A simple ATM Management System built using Python.
 
-## Features
-
+Features
 * Create Account
 * Login with PIN
 * Check Balance
@@ -12,17 +10,13 @@ A simple ATM Management System built using Python.
 * Change PIN
 * Logout
 
-## Technologies Used
-
+Technologies Used
 * Python 3
 * File Handling
 
-## Run
-
+Run
 ```bash
 python atm.py
 ```
-
-## Author
-
-Your Name
+Author
+K Vijay kumar
