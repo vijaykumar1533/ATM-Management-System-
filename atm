@@ -1,0 +1,183 @@
+import os
+import time
+
+FILE = "README.txt"
+
+# ---------- LOAD USERS ----------
+def load_users():
+    users = []
+    if os.path.exists(FILE):
+        with open(FILE, "r") as f:
+            for line in f:
+                user, pin, bal = line.strip().split(",")
+                users.append([user, pin, int(bal)])
+    return users
+
+# ---------- SAVE USERS ----------
+def save_users(users):
+    with open(FILE, "w") as f:
+        for u in users:
+            f.write(f"{u[0]},{u[1]},{u[2]}\n")
+
+# ---------- CLEAR ----------
+def clear():
+    os.system("cls" if os.name == "nt" else "clear")
+
+# ---------- ATM MENU ----------
+def atm_menu(users, index):
+    while True:
+        print("\nATM MENU")
+        print("S - Statement")
+        print("W - Withdraw")
+        print("L - Deposit")
+        print("P - Change PIN")
+        print("Q - Logout")
+
+        choice = input("SELECT OPTION: ").lower()
+
+        if choice == "s":
+            print(f"BALANCE: {users[index][2]} rs")
+
+        elif choice == "w":
+            amt = input("ENTER AMOUNT: ")
+            if not amt.isdigit():
+                print("INVALID AMOUNT")
+                continue
+            amt = int(amt)
+
+            if amt % 10 != 0:
+                print("MULTIPLES OF 10 ONLY")
+            elif amt > users[index][2]:
+                print("INSUFFICIENT FUNDS")
+            else:
+                users[index][2] -= amt
+                save_users(users)
+                print("PLEASE TAKE YOUR CASH")
+
+        elif choice == "l":
+            amt = input("ENTER AMOUNT: ")
+            if not amt.isdigit():
+                print("INVALID AMOUNT")
+                continue
+            amt = int(amt)
+
+            if amt % 10 != 0:
+                print("MULTIPLES OF 10 ONLY")
+            else:
+                users[index][2] += amt
+                save_users(users)
+                print("MONEY DEPOSITED SUCCESSFULLY")
+
+        elif choice == "p":
+            new_pin = input("ENTER NEW PIN: ")
+            if new_pin.isdigit() and len(new_pin) == 4:
+                users[index][1] = new_pin
+                save_users(users)
+                print("PIN UPDATED")
+            else:
+                print("PIN MUST BE 4 DIGITS")
+
+        elif choice == "q":
+            print("LOGGED OUT")
+            time.sleep(1)
+            clear()
+            break
+
+        else:
+            print("INVALID OPTION")
+
+# ---------- MAIN ----------
+clear()
+users = load_users()
+
+while True:
+    print("=== ATM SYSTEM ===")
+    print("1. Create Account")
+    print("2. Login")
+    print("3. Exit")
+
+    option = input("SELECT OPTION: ")
+
+    # CREATE ACCOUNT
+    if option == "1":
+        clear()
+        print("=== CREATE ACCOUNT ===")
+
+        while True:
+            username = input("ENTER USER NAME: ").lower()
+            if username == "":
+                print("USERNAME CANNOT BE EMPTY")
+            elif any(u[0] == username for u in users):
+                print("USERNAME ALREADY EXISTS")
+            else:
+                break
+
+        while True:
+            pin = input("CREATE 4 DIGIT PIN: ")
+            if pin.isdigit() and len(pin) == 4:
+                break
+            else:
+                print("PIN MUST BE 4 DIGITS")
+
+        while True:
+            bal = input("ENTER INITIAL AMOUNT: ")
+            if bal.isdigit():
+                bal = int(bal)
+                break
+            else:
+                print("ENTER VALID AMOUNT")
+
+        users.append([username, pin, bal])
+        save_users(users)
+
+        print("ACCOUNT CREATED SUCCESSFULLY")
+        time.sleep(1)
+        clear()
+
+    # LOGIN
+    elif option == "2":
+        clear()
+        print("=== LOGIN ===")
+
+        username = input("ENTER USER NAME: ").lower()
+        found = False
+
+        for i, u in enumerate(users):
+            if u[0] == username:
+                found = True
+                index = i
+                break
+
+        if not found:
+            print("USER NOT FOUND")
+            time.sleep(1)
+            clear()
+            continue
+
+        attempts = 0
+        while attempts < 3:
+            pin = input("ENTER PIN: ")
+            if pin == users[index][1]:
+                print("LOGIN SUCCESSFUL")
+                time.sleep(1)
+                clear()
+                atm_menu(users, index)
+                break
+            else:
+                print("INVALID PIN")
+                attempts += 1
+
+        if attempts == 3:
+            print("TOO MANY ATTEMPTS")
+            time.sleep(1)
+            clear()
+
+    # EXIT
+    elif option == "3":
+        print("THANK YOU")
+        time.sleep(1)
+        clear()
+        exit()
+
+    else:
+        print("INVALID OPTION")
